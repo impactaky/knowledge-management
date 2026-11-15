@@ -336,6 +336,7 @@ def verify(repo: Path, manifest: Path) -> dict:
     if {str(p.relative_to(repo)) for p in scope.article_publication[1]} != {r['path'] for r in data['articles']}:
         raise MigrationError('Published article membership changed')
     from .locators import current_locator
+    from .publication import without_claim_links
     for row in data['articles']:
         path = repo / row['path']
         article = read_article(path)
@@ -343,7 +344,7 @@ def verify(repo: Path, manifest: Path) -> dict:
             raise MigrationError(f'{path}: claims differ')
         for selection in row['selections']:
             result=current_locator(path,scope=scope,section=selection['heading'])
-            if result.get('claim') != selection['claim'] or result.get('claim_source',{}).get('path') != str(path):
+            if result.get('claim') != without_claim_links(selection['claim']) or result.get('claim_source',{}).get('path') != str(path):
                 raise MigrationError(f'{path}: section selection differs')
     return {'status':'verified', 'articles':len(data['articles']), 'claims':sum(len(a['claims']) for a in data['articles']),
             'headings':sum(len(a['selections']) for a in data['articles'])}

@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 from federation_core import core
 from federation_core.articles import read_article
 from federation_core.locators import current_entry, current_locator
-from federation_core.publication import PublicationScope
+from federation_core.publication import PublicationScope, without_claim_links
 from federation_support import ArticleStoreFixture
 import check
 import indexer
@@ -40,7 +40,8 @@ class ArticleOwnedTests(ArticleFixture):
         self.assertTrue(result["deep"])
         self.assertEqual(result["semantic_status"], "available")
         row = result["article_results"][0]
-        self.assertEqual(row["claim"], "- Second — [two](article.md#two)")
+        self.assertEqual(row["claim"], "- Second")
+        self.assertEqual(row["links"], [{"path": str(self.path), "anchor": "two"}])
         self.assertEqual(row["claim_source"], {"path": str(self.path), "line": 5})
         self.assertNotIn("BODY_ONLY", str(result))
         self.assertFalse(any("claims" in r for f in core.PUBLIC_RESPONSE_KEYS if f.endswith("_results") for r in result[f]))
@@ -117,7 +118,20 @@ class ArticleOwnedTests(ArticleFixture):
             result = core.search("q", catalog_path=self.catalog)
         self.assertEqual([r["path"] for r in result["article_results"]], list(map(str, [paths[3], self.path, paths[1], paths[2], paths[4]])))
         self.assertTrue(result["truncated"])
-        self.assertEqual(current_locator(self.path, scope=self.scope, section="Unknown")["claim"], read_article(self.path).claims[0].text)
+        self.assertEqual(current_locator(self.path, scope=self.scope, section="Unknown")["claim"],
+                         without_claim_links(read_article(self.path).claims[0].text))
+
+    def test_displayed_claim_drops_trailing_local_links_but_keeps_wording_and_notes(self):
+        cases = {
+            "Wording — [article.md](article.md) (ISBN:example)": "Wording (ISBN:example)",
+            "Wording — [one](article.md#one)／[two](article.md#two)（調査 2026-01-01）": "Wording（調査 2026-01-01）",
+            "Wording — see [docs](https://example.org/docs)": "Wording — see [docs](https://example.org/docs)",
+            "Read [one](article.md#one) first": "Read [one](article.md#one) first",
+            "No link at all": "No link at all",
+        }
+        for authored, shown in cases.items():
+            with self.subTest(authored=authored):
+                self.assertEqual(without_claim_links(authored), shown)
 
     def test_block_and_flow_yaml_preserve_scalar_values_and_shared_line_entries(self):
         self.path.write_text("---\nclaims:\n  - |\n    first line\n    next line\n  - >-\n    folded\n    value\n---\n# Title\n")

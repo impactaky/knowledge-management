@@ -3,7 +3,7 @@
 from __future__ import annotations
 import json
 from pathlib import Path
-from .publication import PublicationScope, index_lines, local_references
+from .publication import PublicationScope, index_lines, local_references, without_claim_links
 from .articles import read_article, headings as _headings, slugify as _slug
 
 CANDIDATE_MAX_BYTES = 2048
@@ -88,7 +88,9 @@ def current_locator(
             result.setdefault("omitted", []).append("claim:invalid")
     if claims:
         index, number, text = claims[0]
-        result["claim"] = text if scope.allows_article(path) else text.strip()
+        # An article claim repeats its own location as a link; ``links`` below
+        # already carries it, so the reader is shown the wording only.
+        result["claim"] = without_claim_links(text) if scope.allows_article(path) else text.strip()
         result["claim_source"] = {"path": str(index), "line": number}
         result["links"] = [
             {"path": str(target), "anchor": anchor}

@@ -17,6 +17,10 @@ EXCLUDED_DIRS = {
 ARTICLE_WORK_DIRS = {"books", "studies"}
 LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\((<[^>]+>|[^\s)]+)(?:\s+[^)]*)?\)")
 INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)
+# The local links an article claim ends with: " — [label](target)", several
+# joined by "／". Search reports their targets in ``links``.
+_LOCAL_LINK = r"\[[^\]]*\]\((?![A-Za-z][A-Za-z0-9+.\-]*:)[^)]*\)"
+CLAIM_LINKS_RE = re.compile(rf"\s*[—–]\s*{_LOCAL_LINK}(?:\s*[／/]\s*{_LOCAL_LINK})*")
 
 
 def local_references(source: Path, text: str) -> list[tuple[Path, str]]:
@@ -31,6 +35,11 @@ def local_references(source: Path, text: str) -> list[tuple[Path, str]]:
         path = (source.parent / unquote(target.path)).resolve() if target.path else source.resolve()
         references.append((path, unquote(target.fragment)))
     return references
+
+
+def without_claim_links(text: str) -> str:
+    """Drop the local links a claim ends with; the claim's wording stays."""
+    return CLAIM_LINKS_RE.sub("", text)
 
 
 def local_links(source: Path, text: str) -> list[Path]:
