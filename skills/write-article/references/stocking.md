@@ -19,7 +19,8 @@ frontmatterは出自と文字列配列の`claims`を持ち、`theme:` や記事�
 source: "Synthetic source A"
 fetched: 2026-01-01
 claims:
-  - "主張と適用条件 — [記事の節](article.md#section) (Synthetic source A)"
+  - "主張と適用条件 (Synthetic source A)"
+  - "特定の節が答える主張と適用条件 — [節の見出し](article.md#section) (Synthetic source A)"
 ---
 ```
 
@@ -47,7 +48,7 @@ interviewed: 2026-01-01
 
 この提示後の `stock` は最終承認であり、再確認せずコミットまで行う。提示済みdraftが無い状態の `stock` はdraft作成依頼として扱い、提示後に改めて判定を待つ。対象が複数または不明な場合だけ確認する。
 
-主張行は記事冒頭のfrontmatter `claims`に文字列配列で保持する。1記事1〜3主張を基本とし、記事全体より節が検索単位として適切なら `article.md#section` へ自己リンクする。出典のISBN・調査日等は主張内にも保持する。block/flow配列とquoted/block scalarを使え、空配列・空文字・非文字列・重複key・YAML aliasは不正とする。検索はヒット節に合う自己アンカーの主張を優先し、なければ配列の先頭を返す。全主張の一括返却はしない。
+主張行は記事冒頭のfrontmatter `claims`に文字列配列で保持する。1記事1〜3主張を基本とする。主張が特定の節に答える場合だけ、末尾に ` — [節の見出し](article.md#section)` の自己アンカーを付ける。アンカーのない記事自体へのリンクは付けない。出典のISBN・調査日等は主張内にも保持する。block/flow配列とquoted/block scalarを使え、空配列・空文字・非文字列・重複key・YAML aliasは不正とする。検索はヒット節に合う自己アンカーの主張を優先し、なければ配列の先頭を返す。全主張の一括返却はしない。
 
 本人のStock承認後、draftから`articles/<theme>/`直下へ移すことで検索へ公開する。公開フラグやINDEX掲載を条件にしない。主張の欠落は整合性checkの著述不備であり、公開状態とは分ける。テーマの主張一覧INDEXと自動生成一覧は作らない。PackageのINDEXは読む条件や固有の規則を案内する場合だけ残し、CONTEXTは用語集として維持する。テーマ・読書/学習マップはUIツリーやdirectoryから辿る。読書・学習マップやDraftへの作業用リンクを主張にしない。
 
