@@ -89,7 +89,7 @@ _Avoid_: 正本、常時再生成、on-demand実行、Draft previewとの同一�
 _Avoid_: category tree、UIの配色・外観、Bounded Contextとの自動的な同一視
 
 **主張行 (Claim Line)**:
-Stocked Article自身が保持する、その記事の主張を短く記したsource付きの少数の検索可能な主張。記事を読むか判断する入口として公開し、titleの写しや本文全体の要約とは区別する。
+Stocked Article自身が保持する、その記事が何をどの観点で扱っているかを短く記した、少数の検索可能な文。結論や出典は書かない。記事を読むか判断する入口として公開し、titleの写しや本文全体の要約とは区別する。
 _Avoid_: titleの写し、要約全文、網羅的な主張抽出
 
 ### Reader calibration
