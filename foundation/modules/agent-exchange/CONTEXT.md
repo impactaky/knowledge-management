@@ -2,8 +2,6 @@
 
 一つのRequestと一つのResponseを交換し、明示したThreadだけを継続するモジュール。[Knowledge Management](../../CONTEXT.md)の語彙の一部をここに記述し、Task / OrderとRequest / Threadを同じモデル内の異なる概念として区別する。外部Launcherのresource名とはcontractで対応づける。
 
-Related decisions: [ADR 0001](../../docs/adr/0001-shared-delivery-and-agent-exchange.md)。
-
 ## Language
 
 **Agent Exchange**:

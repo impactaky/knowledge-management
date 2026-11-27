@@ -8,7 +8,6 @@ Read the [model overview](CONTEXT.md) for vocabulary, the
 - [Article Curation](modules/article-curation/CONTEXT.md) — 記事の理解・執筆・採用・更新
 - [Delivery Coordination](modules/delivery-coordination/CONTEXT.md) — 設計提案から実装許可・発注・review境界
 - [Agent Exchange](modules/agent-exchange/CONTEXT.md) — 一Request一Responseの交換と明示Thread
-- [Delivery and Agent Exchange decisions](docs/adr/0001-shared-delivery-and-agent-exchange.md) — 共有正本化の判断記録
 - [Knowledge changes](docs/knowledge-changes.md) — 知識の更新手順と昇格規則
 - [Worklogs](docs/worklogs.md) — 作業記録の配置・識別・引き渡し・保持の共通契約
 - [Projects](docs/projects.md) — project別Project Rulesの配置・配布・境界の共通契約

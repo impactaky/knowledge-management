@@ -23,8 +23,9 @@ shared understanding before implementation.
 
 Compare terms with the existing glossary and resolve conflicts explicitly.
 Record adopted terms as **Term** followed by a concise definition and scope in
-CONTEXT.md. Record consequential decisions with context, decision, alternatives
-and consequences in the existing decisions directory. These generic formats
+CONTEXT.md. Record a consequential decision as one line, the decision and its
+reason, in CONTEXT.md next to the term it concerns. Do not create decision
+records (ADRs). These generic formats
 make external grilling/domain-modeling skills optional; they are not vendored.
 
 Route knowledge to the narrowest applicable package and correct trust boundary.

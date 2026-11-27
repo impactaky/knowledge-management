@@ -15,7 +15,6 @@ The project-wide license remains **undecided**. Third-party licenses below apply
 | `foundation/tools/knowledge-ui/` | Canonical renderer, frontend, checker and indexer; portable configuration, explicit service/execute opt-ins and offline document generation |
 | `skills/` | Canonical workflows (knowledge, delivery coordination and agent exchange), selected references and helpers; portable behavior without vendor-specific metadata or mandatory private directories |
 | `foundation/modules/` | Canonical shared vocabulary for Knowledge Federation, Article Curation, Delivery Coordination and Agent Exchange |
-| `foundation/docs/adr/` | Canonical decisions for this repository's shared mechanisms |
 | `foundation/tests/` | Synthetic test modules using generated fixtures and synthetic stores; no dependency on active catalogs or live backends |
 | `examples/minimal/`, public explanations, smoke scripts | Synthetic examples and standalone guidance |
 

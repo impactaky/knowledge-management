@@ -2,8 +2,6 @@
 
 設計の提案から実装着手、settled後のreviewまでを調整するモジュール。[Knowledge Management](../../CONTEXT.md)の語彙の一部をここに記述し、StockとImplementation Authorization、OrderとRequestを同じモデル内の異なる概念として区別する。
 
-Related decisions: [ADR 0001](../../docs/adr/0001-shared-delivery-and-agent-exchange.md)。
-
 ## Language
 
 **Delivery Coordination**:

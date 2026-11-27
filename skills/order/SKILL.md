@@ -46,6 +46,8 @@ Delivery Coordinationの語彙（Proposal、Design Confirmation、Implementation
 - 実行するtest・checkと確認方法
 ```
 
+ユースケース文書（利用者、目的、基本シナリオ、確かめること）があるtaskでは、その場所と要点をContextに書き、範囲のユースケースの「確かめること」をAcceptance criteriaへそのまま写し、「実行するもの」をVerificationに書く。Workには、期待する結果を変える必要が出たら変えずにblockerとして返すことを入れる。
+
 ## 2. Herdr sessionでfreshな実装Agentを起動する
 
 依頼元がHerdr pane内かどうかを`HERDR_ENV`だけで判定しない。Herdr CLIはpane外からも名前付きdaemonへ接続できる。最初に解決済みsession名で`herdr --session <session> api snapshot`を実行し、CLIが存在して対象daemonへ接続できることを確認する。接続できなければ、CLI欠落・Unix socket未共有・daemon停止などの具体的なblockerを報告して停止し、file-based Agent Exchangeへfallbackしない。session名は明示指定、なければconfigの`[herdr] session`、どちらもなければ既定の`agent-exchange`を使う。
@@ -214,6 +216,13 @@ settledが返ったら、まず`herdr --session <session> agent read "$agent" --
 解消後も新しいpromptを重ねず、同じAgentの完了を待つ。既存の待機commandが実行中なら同じhandleを回収し、終了済みなら`python3 <order-skill-dir>/scripts/prompt-wait.py --session <session> "$agent" --wait-only`を前節と同じ方式で待つ。返却後は再び実出力・最終応答を確認する。
 
 実装完了を確認してから、開始commitからの全commit・完全なtask diff・test結果・未commit変更を読み、Acceptance criteriaを検収する。応答Agentの完了報告だけで合格にしない。
+
+Contextにユースケース文書があるorderでは、検収として親sessionが自分で受け入れ検査をする。
+
+- 検査するcommitを決め、未commitの変更を含めずに実行する。
+- 基本シナリオを、利用者の入口（CLI、公開APIなど）から最初から最後まで通す。
+- 期待する結果はユースケース文書の「確かめること」から取り、実行結果に合わせて変えない。変える必要があるなら検査を止め、ユーザに確認して文書を直す。
+- 検査したcommit、実行したコマンド、結果の抜粋、判定、検査していないものを`worklog_dir`の`acceptance.md`に書く。最新の検査だけを残す。
 
 問題があれば、対象箇所、期待する振る舞い、再現または検証方法だけを完了した同じAgentの同じ会話・worktreeへ前節と同じ`prompt-wait.py`で渡し、前節と同じ方式で待機・回収して再度検収する。元order全文は再掲しない。
 
