@@ -1,16 +1,26 @@
 ---
 name: hfork
-description: hforkに続く文を初期promptとして、現在の会話をHerdrの呼び出し元tabの隣の新しいtabへforkする。「hfork 調べたいこと」「この会話をhforkして」で使う。Claude CodeとCodexに対応し、呼び出し元と同じagent・モデル・workspace・cwdを引き継ぐ。
+description: hforkに続く文を初期promptとして、現在の会話をHerdrの呼び出し元tabの隣の新しいtabへforkする。「hfork 調べたいこと」「この会話をhforkして」で使う。Claude CodeとCodexに対応し、呼び出し元と同じagent・モデル・cwdを引き継ぐ。
 ---
 
 # Hfork
 
-1. このファイルの実際の配置場所から [herdr-session](../herdr-session/SKILL.md) を読み、その手順に従う。操作は常に `fork` とし、操作名をユーザにもう一度入力させない。
-2. 今回の依頼で `hfork` に続く文全体を、子に渡す初期promptとして保持する。複数行・引用・記号も保ち、親のこの会話でその作業を始めない。promptをshell commandとして実行しない。
-3. 共通手順のHerdr commandで、親と同じagent製品・現在のモデル・workspace・cwdで、親の会話を継承する子を親tabの隣の新しいtabに起動する。起動処理をskillで組み直さない。初期promptは起動引数へ混ぜず、入力可能になった子へ親から別送する。子の表示名は、共通手順が手順2の初期promptから決めて `--name` へ渡す。
-4. 後ろに文がなければpromptを送らず、子を入力待ちで返す。初期promptのためだけの確認はしない。
-5. 子に付けた表示名・tab ID・pane IDとprompt送信の有無を返す。表示名がtabへ反映されなかった場合はその旨を添える。起動・送信に失敗した場合は共通手順に従い、成功した扱いにしない。
+今の会話（親）を残し、親の会話を引き継いだ子を親tabの隣に開く。子は親と同じagent・モデル・cwdで起動する。`hfork` に続く文があれば子へ初期promptとして送り、親ではその作業をしない。表示名は初期promptの目的を30字以内に要約したもの、なければ「<親の名前> (fork)」。
 
-呼び出し例は「hfork この設計の性能面を調べて」。
+```bash
+herdr agent get "$HERDR_PANE_ID"      # agent, 会話ID, workspace_id, foreground_cwd, terminal_title_stripped
+herdr tab create --workspace "<workspace_id>" --cwd "<cwd>" --no-focus --env CODEX_THREAD_ID=
+herdr agent start hfork-tmp --kind claude --pane "<子のpane>" -- \
+  --model "<モデル>" --name "<表示名>" --resume "<会話ID>" --fork-session
+herdr agent start hfork-tmp --kind codex --pane "<子のpane>" -- \
+  --no-daemon --model "<モデル>" fork "<会話ID>"
+herdr agent rename "<子のpane>" --clear
+herdr tab rename "<子のtab>" "<表示名>"
+herdr tab list --workspace "<workspace_id>"   # 親tabの位置 i を求める
+python3 -c 'import json,os,socket,sys; s=socket.socket(socket.AF_UNIX); s.connect(os.environ["HERDR_SOCKET_PATH"]); s.sendall((json.dumps({"id":"hfork","method":"tab.move","params":{"tab_id":sys.argv[1],"insert_index":int(sys.argv[2])}})+"\n").encode()); print(s.makefile().readline())' "<子のtab>" "<i + 1>"
+herdr agent prompt "<子のpane>" "<初期prompt>"
+```
 
-履歴なしで新しく始める依頼には [hnew](../hnew/SKILL.md) を使う。起動処理・モデル取得・workspace判定・失敗時の扱いは `herdr-session` を正本とし、ここへ複製しない。`hfork` と `herdr-session` のdirectoryを相対参照が解決できるよう隣接して配置する。
+モデルは親の会話ファイルの最新の記録から読む。Claude Codeは `~/.claude/projects/*/<会話ID>.jsonl` の `message.model`、Codexは `~/.codex/sessions/` の `rollout-*.jsonl` の `turn_context.payload.model`。
+
+履歴なしで始めるときは [hnew](../hnew/SKILL.md) を使う。

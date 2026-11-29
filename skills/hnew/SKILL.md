@@ -5,12 +5,19 @@ description: hnewに続く文を初期promptとして、Herdrの呼び出し元t
 
 # Hnew
 
-1. このファイルの実際の配置場所から [herdr-session](../herdr-session/SKILL.md) を読み、その手順に従う。操作は常に `clear`（履歴なしの新規会話）とし、操作名をユーザにもう一度入力させない。
-2. 今回の依頼で `hnew` に続く文全体を、子に渡す初期promptとして保持する。複数行・引用・記号も保ち、親のこの会話でその作業を始めない。promptをshell commandとして実行しない。
-3. 共通手順のHerdr commandで、親と同じagent製品・現在のモデル・workspace・cwdで、履歴なしの子を親tabの隣の新しいtabに起動する。起動処理をskillで組み直さない。親の履歴・要約を自動で渡さず、親の会話も消去しない。初期promptは起動引数へ混ぜず、入力可能になった子へ親から別送する。
-4. 後ろに文がなければpromptを送らず、子を入力待ちで返す。初期promptのためだけの確認はしない。
-5. 子の名前・tab ID・pane IDとprompt送信の有無を返す。起動・送信に失敗した場合は共通手順に従い、成功した扱いにしない。
+今の会話（親）を残し、履歴なしの子を親tabの隣に開く。子は親と同じagent・モデル・cwdで起動し、親の履歴や要約は渡さない。`hnew` に続く文があれば子へ初期promptとして送り、親ではその作業をしない。
 
-呼び出し例は「hnew このrepositoryのテスト構成を調べて」。
+```bash
+herdr agent get "$HERDR_PANE_ID"      # agent, 会話ID, workspace_id, foreground_cwd
+herdr tab create --workspace "<workspace_id>" --cwd "<cwd>" --no-focus --env CODEX_THREAD_ID=
+herdr agent start hnew-tmp --kind claude --pane "<子のpane>" -- --model "<モデル>"
+herdr agent start hnew-tmp --kind codex --pane "<子のpane>" -- --no-daemon --model "<モデル>"
+herdr agent rename "<子のpane>" --clear
+herdr tab list --workspace "<workspace_id>"   # 親tabの位置 i を求める
+python3 -c 'import json,os,socket,sys; s=socket.socket(socket.AF_UNIX); s.connect(os.environ["HERDR_SOCKET_PATH"]); s.sendall((json.dumps({"id":"hnew","method":"tab.move","params":{"tab_id":sys.argv[1],"insert_index":int(sys.argv[2])}})+"\n").encode()); print(s.makefile().readline())' "<子のtab>" "<i + 1>"
+herdr agent prompt "<子のpane>" "<初期prompt>"
+```
 
-現在の会話を継承する依頼には [hfork](../hfork/SKILL.md) を使う。起動処理・モデル取得・workspace判定・失敗時の扱いは `herdr-session` を正本とし、ここへ複製しない。`hnew` と `herdr-session` のdirectoryを相対参照が解決できるよう隣接して配置する。
+モデルは親の会話ファイルの最新の記録から読む。Claude Codeは `~/.claude/projects/*/<会話ID>.jsonl` の `message.model`、Codexは `~/.codex/sessions/` の `rollout-*.jsonl` の `turn_context.payload.model`。
+
+今の会話を引き継ぐときは [hfork](../hfork/SKILL.md) を使う。
