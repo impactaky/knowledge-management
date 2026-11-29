@@ -99,6 +99,8 @@ Ask your agent in plain words:
 | "Make it an article" | `write-article` | After your review, the draft is stocked under `articles/` |
 | "Remember this" | `distill` | Durable rules and terms written to the right package |
 | "Study this topic / book" | `study-topic` / `study-book` | A learning map you work through step by step |
+| "Fork this conversation in Herdr" | `hfork` | A fork in a new tab next to the parent |
+| "Open a fresh conversation in Herdr" | `hnew` | A conversation without parent history in a new tab next to the parent |
 
 Keep per-repository notes such as local paths and device IPs in
 `projects/<repo>/rules.md` ([projects contract](foundation/docs/projects.md)).

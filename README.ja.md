@@ -89,6 +89,8 @@ agentは `get_catalog`、`federation_search`、`federation_grep` を利用でき
 | 「記事にして」 | `write-article` | レビュー後、ドラフトを `articles/` 配下にstock |
 | 「これ覚えて」 | `distill` | 恒久的な規則や用語を適切なPackageへ記録 |
 | 「このトピック / 本を勉強したい」 | `study-topic` / `study-book` | 段階的に進められる学習マップ |
+| 「この会話をHerdrでforkして」 | `hfork` | 親の隣の新しいtabに分岐した会話 |
+| 「Herdrで履歴なしの会話を開いて」 | `hnew` | 親の隣の新しいtabに履歴なしの会話 |
 
 ローカルパスやデバイスIPなどのリポジトリ固有のメモは、
 `projects/<repo>/rules.md` に保持します（[projects contract](foundation/docs/projects.md)）。

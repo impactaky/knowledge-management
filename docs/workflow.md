@@ -97,6 +97,9 @@ Catalog alone does not authorize writes to its store.
 | propose | Investigated whole design → diff review → design confirmation → order |
 | order | Confirmed design → one self-contained order → Herdr implementation and review |
 | agent-exchange | One Request / one Response → durable file handoff, explicit Threads |
+| herdr-session | Verified parent session → adjacent Herdr tab with a fork or a fresh conversation |
+| hfork | Current conversation and optional prompt → fork in an adjacent tab |
+| hnew | Current session settings and optional prompt → fresh conversation in an adjacent tab |
 
 `propose`, `order` and `agent-exchange` extend the same model to delivery
 coordination (see [Delivery Coordination](../foundation/modules/delivery-coordination/CONTEXT.md)).
@@ -110,6 +113,13 @@ needs a reachable Herdr CLI and daemon plus `git`. `agent-exchange` needs
 specific missing command instead of substituting another mechanism. See
 [installation and configuration](setup.md) and the
 [Agent Exchange deployment reference](../skills/agent-exchange/references/deployment.md).
+
+`herdr-session`, `hfork` and `hnew` need a Herdr CLI with a reachable server
+and the CLI matching the parent agent (Claude Code or Codex). They run Herdr
+commands directly and bundle no script; Python 3 is used only to move the new
+tab next to the parent. Place `hfork` and
+`hnew` beside the complete `herdr-session` directory so they can resolve
+the [shared procedure](../skills/herdr-session/SKILL.md).
 
 Skills are primarily Japanese; setup and contracts also have English explanations.
 An agent needs file editing and Git access, source-reading capabilities appropriate
