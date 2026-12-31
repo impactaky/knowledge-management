@@ -12,14 +12,17 @@ No project-wide license is granted by this repository; see [provenance and notic
 
 ## Install
 
-Requires Linux, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Deno 2.
+Requires [uv](https://docs.astral.sh/uv/). uv provides Python 3.12+ when it is missing.
+These steps use a checkout on Linux; to give someone only the browser UI, including on
+Windows, see [Install the UI as a command](docs/setup.md#install-the-ui-as-a-command).
 
 ```bash
 git clone https://github.com/impactaky/knowledge-management.git
 cd knowledge-management
-export UV_CACHE_DIR="$PWD/.cache/uv" DENO_DIR="$PWD/.cache/deno"
+export UV_CACHE_DIR="$PWD/.cache/uv"
 uv sync --locked --project foundation/tools/knowledge-ui
-deno task --config foundation/tools/knowledge-ui/deno.json build-browser-assets
+uv run --locked --project foundation/tools/knowledge-ui \
+  python foundation/tools/knowledge-ui/scripts/build_browser_assets.py
 ```
 
 Optional: try the synthetic sample first with

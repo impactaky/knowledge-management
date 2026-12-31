@@ -14,7 +14,41 @@ dependencies = [
     "mdit-py-plugins>=0.5,<0.6",
     "pyyaml>=6.0",
     "mcp>=1.13,<2",
+    "platformdirs>=4",
+    "python-dotenv>=1",
+    "filelock>=3.12; sys_platform == 'win32'",
+    "psutil>=6; sys_platform == 'win32'",
 ]
+
+[project.scripts]
+knowledge-ui = "knowledge_ui.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+# A checkout runs the source files directly; only the wheel is installed.
+[tool.uv]
+package = false
+
+[tool.hatch.build.targets.wheel]
+packages = ["knowledge_ui"]
+
+# Keep the checkout layout inside the wheel, so modules resolve each other the same way.
+[tool.hatch.build.targets.wheel.force-include]
+"article_url.py" = "knowledge_ui/foundation/tools/knowledge-ui/article_url.py"
+"auth.py" = "knowledge_ui/foundation/tools/knowledge-ui/auth.py"
+"check.py" = "knowledge_ui/foundation/tools/knowledge-ui/check.py"
+"comments.py" = "knowledge_ui/foundation/tools/knowledge-ui/comments.py"
+"indexer.py" = "knowledge_ui/foundation/tools/knowledge-ui/indexer.py"
+"launch.py" = "knowledge_ui/foundation/tools/knowledge-ui/launch.py"
+"locks.py" = "knowledge_ui/foundation/tools/knowledge-ui/locks.py"
+"review.py" = "knowledge_ui/foundation/tools/knowledge-ui/review.py"
+"server.py" = "knowledge_ui/foundation/tools/knowledge-ui/server.py"
+"static/comments.js" = "knowledge_ui/foundation/tools/knowledge-ui/static/comments.js"
+"static/index.html" = "knowledge_ui/foundation/tools/knowledge-ui/static/index.html"
+"static/browser-assets" = "knowledge_ui/foundation/tools/knowledge-ui/static/browser-assets"
+"../../integrations/federation-core/federation_core" = "knowledge_ui/foundation/integrations/federation-core/federation_core"
 
 [dependency-groups]
 dev = ["pytest>=8"]

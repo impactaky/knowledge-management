@@ -8,8 +8,5 @@
     "path": "./deno.lock",
     "frozen": true
   },
-  "nodeModulesDir": "none",
-  "tasks": {
-    "build-browser-assets": "deno run --allow-read --allow-write scripts/build-browser-assets.ts"
-  }
+  "nodeModulesDir": "none"
 }

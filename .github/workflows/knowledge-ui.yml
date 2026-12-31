@@ -1,0 +1,59 @@
+name: knowledge-ui
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UI_DIR: foundation/tools/knowledge-ui
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --project ${{ env.UI_DIR }}
+      - run: uv run --locked --project ${{ env.UI_DIR }} python ${{ env.UI_DIR }}/scripts/build_browser_assets.py
+      - run: uv run --locked --project ${{ env.UI_DIR }} python -m pytest foundation/tests -q
+
+  wheel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --no-project --python 3.12 python ${{ env.UI_DIR }}/scripts/build_browser_assets.py
+      - run: uv build --wheel --out-dir dist ${{ env.UI_DIR }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel
+          path: dist/*.whl
+          if-no-files-found: error
+
+  install:
+    needs: wheel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel
+          path: dist
+      - run: uv tool install --python 3.12 dist/*.whl
+      - run: uv run --no-project --python 3.12 python scripts/smoke_installed.py "$(uv tool dir --bin)/knowledge-ui"

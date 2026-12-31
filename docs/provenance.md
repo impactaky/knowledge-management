@@ -66,7 +66,7 @@ Markdown-it-py and plugins, Pygments, HTTPX, PyYAML, MCP and optional marimo.
 Review the exact locked distributions and transitive dependencies before shipping
 a binary, container or environment; this repository does not relicense them.
 
-Browser packages are pinned upstream distributions resolved by Deno:
+Browser packages are pinned upstream distributions listed in `deno.lock`:
 
 | Component | Version | Package license |
 |---|---|---|
@@ -74,12 +74,12 @@ Browser packages are pinned upstream distributions resolved by Deno:
 | Mermaid | 11.12.0 | MIT; Knut Sveidqvist |
 | Water.css | 2.1.1 | MIT; Kognise |
 
-The build copies distributions without rewriting their embedded notices, and
+`scripts/build_browser_assets.py` copies distributions without rewriting their embedded notices, and
 copies LICENSE/NOTICE/COPYING files for the locked package set alongside assets.
 `static/browser-assets/third-party.json` records names, versions, declared licenses
 and notice paths (122 locked package entries in the initial build). Generated
-assets and notices are ignored in Git, but retain them together if packaging or
-serving that directory. Public npm package metadata and lock hashes are not
+assets and notices are ignored in Git. The `knowledge-ui` wheel contains them; retain
+them together if packaging or serving that directory another way. Public npm package metadata and lock hashes are not
 private source data. Meilisearch, Ollama and any downloaded embedding model are
 separate optional runtimes, not vendored components.
 

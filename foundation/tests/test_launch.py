@@ -1090,108 +1090,20 @@ http.server.HTTPServer(('127.0.0.1', {external_port}), H).serve_forever()
 
 
 class TestRunScript(unittest.TestCase):
-    def test_default_env_file_and_explicit_precedence(self):
-        with tempfile.TemporaryDirectory() as tmp:
+    def test_run_sh_passes_arguments_and_keeps_the_caller_directory(self):
+        with tempfile.TemporaryDirectory(prefix="test spaces ") as tmp:
             root = Path(tmp)
             mock_uv = root / "uv"
-            mock_uv.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n")
+            mock_uv.write_text("#!/bin/sh\npwd\nprintf '%s\\n' \"$@\"\n")
             mock_uv.chmod(0o755)
-            env = {**os.environ, "HOME": tmp, "XDG_CONFIG_HOME": "", "PATH": f"{root}:{os.environ['PATH']}"}
-            explicit = root / "explicit.env"
-            explicit.touch()
-            for config_home in (root / ".config", root / "custom"):
-                env["XDG_CONFIG_HOME"] = "" if config_home.name == ".config" else str(config_home)
-                default = config_home / "knowledge-management/runtime.env"
-                default.parent.mkdir(parents=True)
-                for exists in (False, True):
-                    if exists:
-                        default.touch()
-                    for override in (False, True):
-                        args = ["--env-file", str(explicit)] if override else []
-                        result = subprocess.run(["bash", str(RUN_SH), *args], env=env, capture_output=True, text=True)
-                        self.assertEqual(result.returncode, 0, result.stderr)
-                        argv = result.stdout.splitlines()
-                        if override or exists:
-                            self.assertEqual(argv[argv.index("--env-file") + 1], str(explicit if override else default))
-                        else:
-                            self.assertNotIn("--env-file", argv)
-
-    def test_run_sh_help(self):
-        res = subprocess.run(["bash", str(RUN_SH), "--help"], capture_output=True, text=True)
-        self.assertEqual(res.returncode, 0)
-        self.assertIn("Usage: run.sh [--env-file FILE]", res.stdout)
-
-    def test_run_sh_unknown_argument(self):
-        res = subprocess.run(["bash", str(RUN_SH), "--unrecognized"], capture_output=True, text=True)
-        self.assertEqual(res.returncode, 2)
-        self.assertIn("unrecognized argument", res.stderr)
-
-    def test_run_sh_env_file_missing_value(self):
-        res = subprocess.run(["bash", str(RUN_SH), "--env-file"], capture_output=True, text=True)
-        self.assertEqual(res.returncode, 2)
-        self.assertIn("requires a file path argument", res.stderr)
-
-    def test_run_sh_env_file_not_found(self):
-        res = subprocess.run(["bash", str(RUN_SH), "--env-file", "nonexistent.env"], capture_output=True, text=True)
-        self.assertEqual(res.returncode, 1)
-        self.assertIn("env file not found", res.stderr)
-
-    def test_run_sh_escapes_spaces_and_preserves_exact_argv_boundaries(self):
-        for name in (
-            "my config.env",
-            "one\\name.env",
-            "one\\ name.env",
-            "tab\tname.env",
-            "cr\rname.env",
-            "lf\nname.env",
-            "crlf\r\nname.env",
-        ):
-            with tempfile.TemporaryDirectory(prefix="test spaces ") as tmp:
-                tmp_path = Path(tmp)
-                work_dir = tmp_path / "caller dir"
-                work_dir.mkdir()
-                env_file = work_dir / name
-                env_file.write_text("UI_PORT=7776\n", encoding="utf-8")
-
-                bin_dir = tmp_path / "bin"
-                bin_dir.mkdir()
-                argv_log = tmp_path / "uv_argv.json"
-
-                # Mock uv script dumping exact sys.argv[1:] as JSON
-                mock_uv = bin_dir / "uv"
-                mock_uv.write_text(
-                    "#!/usr/bin/env python3\n"
-                    "import json, sys\n"
-                    f"with open('{argv_log}', 'w') as f:\n"
-                    "    json.dump(sys.argv[1:], f)\n",
-                    encoding="utf-8",
-                )
-                mock_uv.chmod(0o755)
-
-                env = os.environ.copy()
-                env["PATH"] = f"{bin_dir}:{env['PATH']}"
-                res = subprocess.run(
-                    ["bash", str(RUN_SH), "--env-file", name],
-                    cwd=str(work_dir),
-                    env=env,
-                    capture_output=True,
-                    text=True,
-                )
-                self.assertEqual(res.returncode, 0, f"Failed for {name!r}: {res.stderr}")
-                args = json.loads(argv_log.read_text(encoding="utf-8"))
-
-                self.assertIn("--env-file", args)
-                idx = args.index("--env-file")
-                expected_escaped = (
-                    str(env_file)
-                    .replace("\\", "\\\\")
-                    .replace(" ", "\\ ")
-                    .replace("\t", "\\\t")
-                    .replace("\r", "\\\r")
-                    .replace("\n", "\\\n")
-                )
-                self.assertEqual(args[idx + 1], expected_escaped)
-                self.assertEqual(args[-2:], ["python", "launch.py"])
+            env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}"}
+            result = subprocess.run(["bash", str(RUN_SH), "--env-file", "my config.env"],
+                                    cwd=root, env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            lines = result.stdout.splitlines()
+            self.assertEqual(Path(lines[0]).resolve(), root.resolve())
+            self.assertEqual(lines[-5:], ["python", str(UI_DIR / "knowledge_ui/cli.py"),
+                                          "--no-browser", "--env-file", "my config.env"])
 
 
 if __name__ == "__main__":

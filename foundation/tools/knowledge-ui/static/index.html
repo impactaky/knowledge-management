@@ -1083,9 +1083,9 @@ function resolveEntryTarget(item) {
   const raw = match[1];
   const [pathPart, hashPart] = raw.split("#");
   const anchor = hashPart ? `#${hashPart}` : "";
-  if (pathPart.startsWith("/")) return { file: pathPart, anchor };
+  if (/^(\/|[A-Za-z]:[\\/])/.test(pathPart)) return { file: pathPart, anchor };
   const sourcePath = item.path || item.file || "";
-  const base = sourcePath ? sourcePath.slice(0, sourcePath.lastIndexOf("/")) : "";
+  const base = sourcePath ? sourcePath.replace(/[\\/][^\\/]*$/, "") : "";
   return { file: `${base}/${pathPart}`, anchor };
 }
 

@@ -9,14 +9,17 @@
 
 ## インストール
 
-Linux、Python 3.12+、[uv](https://docs.astral.sh/uv/)、Deno 2 が必要です。
+[uv](https://docs.astral.sh/uv/) が必要です。Python 3.12+ が無ければuvが用意します。
+以下はLinuxでcheckoutを使う手順です。ブラウザUIだけを渡す場合（Windowsを含む）は
+[Install the UI as a command](docs/setup.md#install-the-ui-as-a-command) を参照してください。
 
 ```bash
 git clone https://github.com/impactaky/knowledge-management.git
 cd knowledge-management
-export UV_CACHE_DIR="$PWD/.cache/uv" DENO_DIR="$PWD/.cache/deno"
+export UV_CACHE_DIR="$PWD/.cache/uv"
 uv sync --locked --project foundation/tools/knowledge-ui
-deno task --config foundation/tools/knowledge-ui/deno.json build-browser-assets
+uv run --locked --project foundation/tools/knowledge-ui \
+  python foundation/tools/knowledge-ui/scripts/build_browser_assets.py
 ```
 
 任意: 最初にsyntheticサンプルを試す場合は、
