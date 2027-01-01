@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Iterable
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import Request, url2pathname, urlopen
 
 from .publication import EXCLUDED_DIRS, PublicationScope, index_lines, publication_boundary
 from .articles import read_article
@@ -305,11 +305,13 @@ def read(path: str | Path, *, catalog_path: str | Path | None = None) -> dict[st
 
 def _resolve_catalog_target(catalog_path: Path, raw_target: str) -> tuple[Path, Path]:
     target = raw_target.split("#", 1)[0].strip()
-    parsed = urlparse(target)
+    # A Windows drive letter would otherwise parse as a URL scheme.
+    has_drive = os.name == "nt" and re.match(r"[A-Za-z]:[\\/]", target)
+    parsed = urlparse(target[2:] if has_drive else target)
     if parsed.scheme and parsed.scheme != "file":
         raise ValueError(f"Catalog targets must be local paths or file URLs: {raw_target}")
     elif parsed.scheme == "file":
-        path = Path(unquote(parsed.path))
+        path = Path(url2pathname(parsed.path))
     else:
         path = Path(unquote(target))
         if not path.is_absolute():

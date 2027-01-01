@@ -20,4 +20,4 @@ herdr agent prompt "<子のpane>" "<初期prompt>"
 
 モデルは親の会話ファイルの最新の記録から読む。Claude Codeは `~/.claude/projects/*/<会話ID>.jsonl` の `message.model`、Codexは `~/.codex/sessions/` の `rollout-*.jsonl` の `turn_context.payload.model`。
 
-今の会話を引き継ぐときは [hfork](../hfork/SKILL.md) を使う。
+今の会話を引き継ぐときは `hfork` skill を使う。

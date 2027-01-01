@@ -7,6 +7,7 @@
 **Agent Exchange**:
 Request、Response、Thread、Continuation Requestとそのidentity、参加role、exchange boundaryを担当する、Knowledge Managementの内部モジュール。
 _Avoid_: 独立したBounded Context、一般chat、RPC、queue、session名
+_決定_（2026-09-21）: このモジュールは私的な知識ストアではなく共通コアに置く。どの知識ストアでも使える仕組みで、語彙だけを移すと定義と挙動の持ち主が分かれてずれるため。配備の値（path、session名、model）は repository に入れない。
 
 **Request**:
 Requesting AgentがResponding Agentへ渡す一つの依頼。初回は自己完結し、Continuation Requestだけが明示Threadの会話文脈を前提にでき、どのRequestも一つの最終Responseで完結する。

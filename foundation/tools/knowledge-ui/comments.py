@@ -1,13 +1,14 @@
-"""Lossless Markdown comment records and serialized atomic mutations (POSIX)."""
+"""Lossless Markdown comment records and serialized atomic mutations."""
 from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
-import fcntl
 import json
 import os
 from pathlib import Path
 import re
 import tempfile
 from uuid import uuid4
+
+from locks import directory_lock
 
 # Content is indented, so user text cannot introduce record boundaries.
 RECORD = re.compile(r'^<!-- comment:([a-f0-9]{32}) -->\n(.*?)^<!-- /comment:\1 -->\n?', re.M | re.S)
@@ -52,13 +53,8 @@ def encode(item):
 @contextmanager
 def locked(target):
     target.parent.mkdir(exist_ok=True)
-    # Lock the directory inode: no extra lock file and stable across os.replace.
-    fd = os.open(target.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
+    with directory_lock(target.parent):
         yield
-    finally:
-        os.close(fd)
 
 
 def mutate(target: Path, *, new=None, comment_id=None, status=None, lock_held=False):
@@ -82,7 +78,7 @@ def mutate(target: Path, *, new=None, comment_id=None, status=None, lock_held=Fa
             text = text[:match.start()] + replacement + text[match.end():]
         temp = None
         try:
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as stream:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=target.parent, delete=False) as stream:
                 temp = stream.name
                 stream.write(text)
                 stream.flush()

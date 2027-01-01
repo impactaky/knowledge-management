@@ -2,18 +2,45 @@
 
 ## Local environment
 
-Supported baseline: Linux, Python 3.12+, uv, Deno 2. The index writer uses POSIX
-`fcntl` locks. Python dependencies live in
+Supported baseline for a checkout: Linux and uv, with Python 3.12+ (uv can provide
+it). Python dependencies live in
 `foundation/tools/knowledge-ui/.venv`; `uv.lock` pins the tested environment.
-Deno's exact browser dependencies and integrity hashes are in `deno.json` and
-`deno.lock`. No machine-wide Python packages, npm install, or runtime CDN is used.
+Exact browser packages and integrity hashes are in `deno.json` and `deno.lock`;
+`scripts/build_browser_assets.py` reads the lock and fetches them from npm. Deno is
+needed only to change those versions and to run the browser script tests, which are
+skipped without it. No machine-wide Python packages, npm install, or runtime CDN is used.
 Place any additional service executables under ignored `.tools/` if not already
-available. uv and Deno are prerequisites, not installed by this checkout.
+available. uv is a prerequisite, not installed by this checkout.
 
 Run the README setup commands at the checkout root. First installation needs
 package-registry access. Subsequent `uv run --locked` uses the local environment.
 Browser assets must be built once; normal UI startup does not download them.
 The build preserves third-party notices beside generated assets.
+
+## Install the UI as a command
+
+The `knowledge-ui` wheel contains the UI, Core and the browser assets. Its users need
+uv, but no checkout, shell script or Deno. Build it from a checkout:
+
+```bash
+uv run --locked --project foundation/tools/knowledge-ui \
+  python foundation/tools/knowledge-ui/scripts/build_browser_assets.py
+uv build --wheel --out-dir dist foundation/tools/knowledge-ui
+```
+
+Users install the file, or its URL, and start the UI. The commands are the same in
+PowerShell:
+
+```bash
+uv tool install --python 3.12 ./knowledge_ui-0.1.0-py3-none-any.whl
+knowledge-ui
+```
+
+The first start asks for the folder containing `CATALOG.md` and saves it to
+`runtime.env` in the user's settings folder (`knowledge-ui --help` shows the path).
+Later starts open the browser directly, and reuse an instance already running on the
+same port. Press Ctrl+C to stop. `scripts/smoke_installed.py` checks an installed
+command against a synthetic store.
 
 ## Select a store
 
@@ -73,7 +100,7 @@ Use [templates/store/](../templates/store/) as described in [Create your store](
 | `KNOWLEDGE_REVIEW_NOTIFIER` | Optional absolute executable path implementing review `whoami`, `status`, `deliver`; unset uses paste fallback |
 | `KNOWLEDGE_UI_BASIC_AUTH_FILE` | File with `user:pbkdf2-sha256$iterations$saltHex$digestHex`; required and validated before any non-loopback UI startup |
 | `KNOWLEDGE_UI_BASE_URL` | Base URL used by the article URL helper |
-| `UV_CACHE_DIR`, `DENO_DIR` | Set to checkout `.cache/uv` and `.cache/deno` for local caches |
+| `UV_CACHE_DIR` | Set to checkout `.cache/uv` for a local cache |
 | `KNOWLEDGE_DATA_DIR` | Runtime logs and live notebook state; default `${XDG_STATE_HOME:-$HOME/.local/state}/knowledge-management` |
 | `TMPDIR` | Optional location for machine-local indexing lock files and temporary work |
 
@@ -100,7 +127,8 @@ bash foundation/tools/knowledge-ui/run.sh --env-file /home/you/.config/knowledge
 ```
 
 `run.sh` loads `${XDG_CONFIG_HOME:-$HOME/.config}/knowledge-management/runtime.env`
-when present; an explicit `--env-file` wins. It delegates the selected file to `uv run --env-file`. Values already
+when present; an explicit `--env-file` wins. It runs the same code as the installed
+`knowledge-ui` command, without opening a browser. Values already
 present in the process environment take precedence over file contents.
 A template environment file is available at `.env.example`.
 
@@ -110,7 +138,7 @@ When `KNOWLEDGE_MANAGE_MEILI=1` or `KNOWLEDGE_MANAGE_OLLAMA=1` is set:
 - Managed services are strictly local IPv4 loopback (`127.0.0.1`) or `localhost`: remote targets and IPv6 addresses are rejected during startup configuration validation.
 - Managed HTTP endpoints cannot contain authentication credentials, custom path components, or query/fragment components.
 - `OLLAMA_HOST` has no implicit default: service management (`KNOWLEDGE_MANAGE_OLLAMA=1`) requires `OLLAMA_HOST` or `OLLAMA_EMBED_URL`; `OLLAMA_WARMUP_URL` alone is for warmup, not management.
-- When the UI stops or receives SIGTERM/SIGINT, owned process groups (`os.killpg`) started by the launcher are cleanly terminated; reused external processes remain running.
+- When the UI stops or receives SIGTERM/SIGINT, owned process groups started by the launcher are terminated (on Windows, the child process tree); reused external processes remain running.
 - Logs from owned services are written to `<KNOWLEDGE_DATA_DIR>/meilisearch.log` and `<KNOWLEDGE_DATA_DIR>/ollama.log`.
 
 For systemd deployment, use the template at `foundation/tools/knowledge-ui/knowledge-ui.service.example`.

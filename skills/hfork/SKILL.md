@@ -23,4 +23,4 @@ herdr agent prompt "<子のpane>" "<初期prompt>"
 
 モデルは親の会話ファイルの最新の記録から読む。Claude Codeは `~/.claude/projects/*/<会話ID>.jsonl` の `message.model`、Codexは `~/.codex/sessions/` の `rollout-*.jsonl` の `turn_context.payload.model`。
 
-履歴なしで始めるときは [hnew](../hnew/SKILL.md) を使う。
+履歴なしで始めるときは `hnew` skill を使う。

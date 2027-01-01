@@ -2,7 +2,7 @@
 
 FastAPI browser, Markdown renderer, Catalog indexer and read-only checker.
 Use the shared [setup guide](../../../docs/setup.md). Python dependencies are
-locked here; Deno builds pinned browser assets without a runtime CDN dependency.
+locked here; `scripts/build_browser_assets.py` fetches pinned browser assets, so no CDN is used at runtime.
 The browser may display drafts and learning maps; this does not search-publish them.
 
 Search responses include complete current CONTEXT glossary definitions alongside

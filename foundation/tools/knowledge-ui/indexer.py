@@ -12,15 +12,15 @@ from __future__ import annotations
 import argparse
 import json
 from contextlib import contextmanager
-import fcntl
 import hashlib
 import os
 import re
 import sys
-import tempfile
 from pathlib import Path
 
 import meilisearch
+
+from locks import try_named_lock
 
 CORE_PATH = Path(__file__).resolve().parents[2] / "integrations" / "federation-core"
 if str(CORE_PATH) not in sys.path:
@@ -48,16 +48,15 @@ class IndexingBusy(RuntimeError):
 @contextmanager
 def indexing_lock(meili_url: str, index_prefix: str):
     key = hashlib.sha256(f"{meili_url.rstrip('/')}:{index_prefix}".encode()).hexdigest()[:24]
-    path = Path(tempfile.gettempdir()) / f"knowledge-index-{os.getuid()}-{key}.lock"
-    descriptor = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
+    lock = try_named_lock(f"knowledge-index-{key}")
     try:
-        try:
-            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise IndexingBusy("An index refresh is already running for this destination") from exc
+        lock.__enter__()
+    except BlockingIOError as exc:
+        raise IndexingBusy("An index refresh is already running for this destination") from exc
+    try:
         yield
     finally:
-        os.close(descriptor)
+        lock.__exit__(None, None, None)
 
 
 def corpus_fingerprint(catalog_path: Path) -> str:
@@ -163,7 +162,7 @@ def collect_index_entries(package: dict) -> list[dict]:
                         "text": stripped,
                         "package": package["name"],
                         "file": str(index_file),
-                        "rel": str(index_file.relative_to(root)),
+                        "rel": index_file.relative_to(root).as_posix(),
                         "line": lineno,
                         "end_line": lineno,
                     }
@@ -177,7 +176,7 @@ def collect_claim_entries(package: dict) -> list[dict]:
     return [
         {"id": make_id(str(path), "claim", str(claim.index)), "kind": "article-claim",
          "text": claim.text, "package": package["name"], "file": str(path),
-         "rel": str(path.relative_to(root)), "line": claim.line, "end_line": claim.line}
+         "rel": path.relative_to(root).as_posix(), "line": claim.line, "end_line": claim.line}
         for path in sorted(scope.article_publication[1]) for claim in read_article(path).claims
     ]
 
@@ -223,7 +222,7 @@ def collect_term_entries(package: dict) -> list[dict]:
                         "text": text,
                         "package": package["name"],
                         "file": str(ctx_file),
-                        "rel": str(ctx_file.relative_to(root)),
+                        "rel": ctx_file.relative_to(root).as_posix(),
                         "line": i + 1,
                         "end_line": j,
                     }

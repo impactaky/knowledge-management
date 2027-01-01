@@ -314,7 +314,7 @@ def describe_catalog_path(file_path: str) -> dict:
     for pkg in packages:
         root: Path = pkg["root"]
         try:
-            return {"package": pkg["name"], "rel": str(real.relative_to(root))}
+            return {"package": pkg["name"], "rel": real.relative_to(root).as_posix()}
         except ValueError:
             continue
     return {"package": "", "rel": str(real)}
@@ -1077,7 +1077,7 @@ async def suggest(q: str = Query("", min_length=0)):
                     "kind": h.get("kind", ""),
                     "package": pkg["name"],
                     "file": h.get("file", ""),
-                    "rel": str(path.relative_to(pkg["root"])),
+                    "rel": path.relative_to(pkg["root"]).as_posix(),
                     "line": line,
                     "claim_source": {"path": str(path), "line": line} if h.get("kind") == "article-claim" else None,
                 }

@@ -547,6 +547,23 @@ def is_process_group_active(pgid: int) -> bool:
     return True
 
 
+def _terminate_windows_tree(pid: int, grace_period: float) -> None:
+    """Windows has no process groups to signal: stop the leader and its descendants."""
+    import psutil
+
+    try:
+        leader = psutil.Process(pid)
+        processes = [*leader.children(recursive=True), leader]
+    except psutil.NoSuchProcess:
+        return
+    for process in processes:
+        try:
+            process.terminate()
+        except psutil.Error:
+            pass
+    psutil.wait_procs(processes, timeout=grace_period)
+
+
 def terminate_process_group(
     proc: subprocess.Popen | None = None,
     pgid: int | None = None,
@@ -556,6 +573,9 @@ def terminate_process_group(
     if pgid is None and proc is not None:
         pgid = getattr(proc, "pid", None)
     if pgid is None:
+        return
+    if os.name == "nt":
+        _terminate_windows_tree(pgid, grace_period)
         return
 
     # 1. Send SIGTERM to the process group
@@ -812,6 +832,8 @@ class Launcher:
 
         signal.signal(signal.SIGINT, sig_handler)
         signal.signal(signal.SIGTERM, sig_handler)
+        if hasattr(signal, "SIGBREAK"):  # Windows: Ctrl+Break
+            signal.signal(signal.SIGBREAK, sig_handler)
 
         try:
             # 1. Directory creation happens here at actual runtime launch
@@ -872,7 +894,12 @@ class Launcher:
                 env=ui_env,
                 start_new_session=True,
             )
-            return self.ui_process.wait()
+            # A bounded wait lets Windows deliver Ctrl+C to this process.
+            while True:
+                try:
+                    return self.ui_process.wait(timeout=0.5)
+                except subprocess.TimeoutExpired:
+                    continue
         finally:
             self.cleanup()
 

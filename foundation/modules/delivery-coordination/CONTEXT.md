@@ -7,6 +7,7 @@
 **Delivery Coordination**:
 Proposal、Order、Task、Design Confirmation、Implementation Authorization、Review Boundaryを担当する、Knowledge Managementの内部モジュール。
 _Avoid_: 独立したBounded Context、実行systemそのもの
+_決定_（2026-09-21）: このモジュールは私的な知識ストアではなく共通コアに置く。どの知識ストアでも使える仕組みで、語彙だけを移すと定義と挙動の持ち主が分かれてずれるため。配備の値（path、session名、model）は repository に入れない。
 
 **意図層 (Intent Layer)**:
 着手を約束したTaskと実装のOrderからなる可変な作業層。未分類の思いつきや実行systemの進行状態を保管する層ではない。
@@ -19,6 +20,7 @@ _Avoid_: Order、確定仕様、Implementation Authorization
 **発注書 (Order)**:
 着手を決めた実装をfreshな実装者へ渡し、完了条件と検証方法を自己完結して示す仕様。Agent ExchangeのRequestやArticleのDraftではない。
 _Avoid_: Request、Draft、未分類idea
+_決定_（2026-09-21）: `order` は Herdr を直接使い、Agent Exchange の protocol を通さない。Herdr の session 名が同じでも、2 つの workflow はつながらない。Herdr は外部の system で、この repository には取り込まない。
 
 **タスク (Task)**:
 着手を約束した作業項目。実行管理先や一つのOrderに含む作業数とは独立し、Agent Exchangeの一回のRequestを意味しない。

@@ -2,7 +2,7 @@
 
 FastAPI のブラウザ、Markdown renderer、Catalog indexer、読み取り専用 checker です。
 共通の [setup guide](../../../docs/setup.md) を参照してください。Python 依存関係は
-ここでロックし、Deno で固定バージョンのブラウザ asset をビルドします。実行時の CDN
+ここでロックし、`scripts/build_browser_assets.py` で固定バージョンのブラウザ asset を取得します。実行時の CDN
 依存はありません。drafts や learning map の表示は、検索公開を意味しません。
 
 検索応答には、現在の CONTEXT 用語定義全文とその所在が含まれます。サイズ制限と
